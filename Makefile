@@ -77,7 +77,7 @@ else ifeq ($(F95),mpif90)
 	# recommended flags for profiling (CP CP):
 #	FFLAGS = -O3 -J$(moduledir) -fimplicit-none -ffixed-line-length-none -ffree-line-length-none -funroll-all-loops -pg -g -no-pie
 	# recommended flags for users:
-	FFLAGS = -O3 -J$(moduledir) -fimplicit-none -ffixed-line-length-none -ffree-line-length-none -funroll-all-loops
+	FFLAGS = -O3 -J$(moduledir) -fimplicit-none -ffixed-line-length-none -ffree-line-length-none -funroll-all-loops -fallow-argument-mismatch
 else ifeq ($(F95),mpiifort)
 	# ==================================================================
 	# INTEL COMPILER (ifort)
@@ -115,6 +115,7 @@ obj_prog = program_dg2d.o \
 	dmatricesMod.o \
 	geometricFactorsMod.o \
 	rosettaGammaMod.o \
+	metisCompatMod.o \
 	meshMod.o \
 	plotMod.o \
 	liftMod.o \
@@ -151,6 +152,7 @@ obj_mesher = program_mesher.o \
 	dmatricesMod.o \
 	geometricFactorsMod.o \
 	rosettaGammaMod.o \
+	metisCompatMod.o \
 	meshMod.o \
 	plotMod.o \
 	liftMod.o \
@@ -190,6 +192,7 @@ obj_solver = program_solver.o \
 	dmatricesMod.o \
 	geometricFactorsMod.o \
 	rosettaGammaMod.o \
+	metisCompatMod.o \
 	meshMod.o \
 	plotMod.o \
 	liftMod.o \
@@ -246,6 +249,7 @@ obj_movie = program_movie.o \
 	dmatricesMod.o \
 	geometricFactorsMod.o \
 	rosettaGammaMod.o \
+	metisCompatMod.o \
 	meshMod.o \
 	plotMod.o \
 	normalsMod.o \
@@ -305,7 +309,7 @@ obstringtest = $(addprefix $(obsdir)/,$(notdir $^))
 #  (specify the path to your METIS library here!)
 #
 la = -llapack -lblas
-lib = metis-4.0.3/libmetis.a 
+METIS_LIBS ?= -lmetis
 #---------------------------------------------------------
 .PHONY: all
 
@@ -330,16 +334,16 @@ clean :
 
 
 dg2d: $(obj_prog)
-	$(F95) $(FFLAGS) -o $(bindir)/$@ $(obstring) $(pgplot) $(la) $(lib)
+	$(F95) $(FFLAGS) -o $(bindir)/$@ $(obstring) $(pgplot) $(la) $(METIS_LIBS)
 
 mesher: $(obj_mesher)
-	$(F95) $(FFLAGS) -o $(bindir)/$@ $(obstring) $(pgplot) $(la)  $(lib)
+	$(F95) $(FFLAGS) -o $(bindir)/$@ $(obstring) $(pgplot) $(la)  $(METIS_LIBS)
 
 solver: $(obj_solver)
-	$(F95) $(FFLAGS) -o $(bindir)/$@ $(obstring) $(pgplot) $(la)  $(lib)
+	$(F95) $(FFLAGS) -o $(bindir)/$@ $(obstring) $(pgplot) $(la)  $(METIS_LIBS)
 
 movie: $(obj_movie)
-	$(F95) $(FFLAGS) -o $(bindir)/$@ $(obstring) $(pgplot) $(la)  $(lib)
+	$(F95) $(FFLAGS) -o $(bindir)/$@ $(obstring) $(pgplot) $(la)  $(METIS_LIBS)
 
 bin:
 	mkdir -p $(bindir)

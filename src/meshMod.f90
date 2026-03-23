@@ -39,6 +39,7 @@ module meshMod
     use logoMod
     use errorMessage
     use materialsMod
+    use metisCompatMod
     use slipInterfaceMod
 
     implicit none
@@ -189,12 +190,10 @@ module meshMod
 
         !metis
         integer :: nb_neigh
-        integer :: edgecut
         integer :: num_glob, num_part
         integer :: size_glob2loc_nodes
         integer, dimension(3) :: nb_temp
         integer, dimension(3) :: loc_nodes
-        integer, dimension(0:4) :: options
         integer, dimension(:), allocatable :: elmnts
         integer, dimension(:), allocatable :: xadj
         integer, dimension(:), allocatable :: adjncy
@@ -785,9 +784,11 @@ module meshMod
 
             ! create metis partition
             allocate(part(this%nelem))
-            options(:)=0
-
-            call METIS_PartGraphRecursive(this%nelem, xadj, adjncy, 0, 0, 0, 1, par%nproc,options, edgecut, part)
+            call partitionGraphRecursive(this%nelem, xadj, adjncy, par%nproc, part, errmsg)
+            if (.level.errmsg == 2) then
+                call print(errmsg)
+                stop
+            end if
             ! create glob2loc_elem
             ! inspired by the specfem partition
             ! be careful, metis gives parts begining from 0 or from 1 depending on the version, so i compile a local version, here 4.0.3

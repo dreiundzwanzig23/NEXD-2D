@@ -280,6 +280,7 @@ contains
     ! finds the index (ind) of a value t_new within the array t_old. The found index corresponds to the closest but smaller value in t_old compared to t_new
         real(kind=CUSTOM_REAL), dimension(:) :: t_old
         real(kind=CUSTOM_REAL) :: t_new
+        real(kind=CUSTOM_REAL) :: max_t_new
         integer :: ind, left, right, middle, size_t
 
         ind=-1
@@ -291,7 +292,8 @@ contains
             left=right
             ind=right   ! set index to largest value of t_old
             ! if t_new is only one time step larger as the largest t_old value it can still be used
-            if (t_new > 1.0001*(2*t_old(right)-t_old(right-1))) then ! factor 1.0001 to handle bugs caused by numeric accuracy of numbers
+            max_t_new = t_old(right) + 1.0001*(t_old(right)-t_old(right-1))
+            if (t_new > max_t_new) then
                 write(*,*) 't_new value outside of t_old range', t_new, t_old(right), 2*t_old(right)-t_old(right-1)
                 call stop_mpi()
             endif

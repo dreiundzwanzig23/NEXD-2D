@@ -69,11 +69,11 @@ dirs = ['.']+sys.argv[1:]                                 # list of directories 
 #
 for folder in dirs:                                       # loop through folders
     for datei in glob.glob(folder+'/*.f90'):              # loop through Fortran 90 files
-        matchlist = search_text_file(datei,'\tuse (\w+)')
+        matchlist = search_text_file(datei,r'\tuse (\w+)')
         if len(matchlist) != 0:
             entry = build_makefile_entry(datei, matchlist,'.o')
             print(entry)
-        matchlist = search_text_file(datei,'^ {2,4}use (\w+)')
+        matchlist = search_text_file(datei,r'^ {2,4}use (\w+)')
         if len(matchlist) != 0:
             entry = build_makefile_entry(datei, matchlist,'.o')
             print(entry)
@@ -81,11 +81,11 @@ for folder in dirs:                                       # loop through folders
 #  search for include statements in f-files, either tab or four blanks
 #
     for datei in glob.glob(folder+'/*.f'):                # loop through Fortran 77 files
-        matchlist = search_text_file(datei,'\tinclude \'(\w+)')
+        matchlist = search_text_file(datei,r"\tinclude '(\w+)")
         if len(matchlist) != 0:
             entry = build_makefile_entry(datei, matchlist,'.h')
             print(entry)
-        matchlist = search_text_file(datei,'    include \'(\w+)')
+        matchlist = search_text_file(datei,r"    include '(\w+)")
         if len(matchlist) != 0:
             entry = build_makefile_entry(datei, matchlist,'.h')
             print(entry)
@@ -93,7 +93,7 @@ for folder in dirs:                                       # loop through folders
 #  search for include statements in .f.m4-files
 #
     for datei in glob.glob(folder+'/*.f.m4'):              # loop through m4-Fortran 77 files
-        matchlist = search_text_file(datei,'\tinclude \'(\w+)')
+        matchlist = search_text_file(datei,r"\tinclude '(\w+)")
         if len(matchlist) != 0:
             entry = build_makefile_entry(datei, matchlist,'.h')
             print(entry)
